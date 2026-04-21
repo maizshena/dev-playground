@@ -1,14 +1,14 @@
+import { useEffect, useState } from "react";
 import { Alert, FlatList, Image, Text, View } from "react-native";
 import {
   Appbar,
   Button,
   Card,
   Dialog,
+  IconButton,
   Portal,
   TextInput,
-  IconButton,
 } from "react-native-paper";
-import { useEffect, useState } from "react";
 
 import * as ImagePicker from "expo-image-picker";
 import * as SQLite from "expo-sqlite";
@@ -251,7 +251,6 @@ export default function ProductsPage() {
                   {item.description}
                 </Text>
 
-                {/* Quantity Section */}
                 <View
                   style={{
                     flexDirection: "row",
@@ -279,7 +278,6 @@ export default function ProductsPage() {
                   />
                 </View>
 
-                {/* Action Buttons */}
                 <View
                   style={{
                     flexDirection: "row",
@@ -309,11 +307,11 @@ export default function ProductsPage() {
                   <Button
                     mode="contained"
                     compact
-                    buttonColor="red"
+                    buttonColor="blue"
                     onPress={() => deleteProduct(item.id)}
                     style={{ flex: 0.48 }}
                   >
-                    Hapus
+                    Delete
                   </Button>
                 </View>
               </Card.Content>
@@ -337,11 +335,10 @@ export default function ProductsPage() {
           }}
         >
           <Dialog.Title>
-            {editProductId ? "Edit Produk" : "Tambah Produk"}
+            {editProductId ? "Edit Product" : "Add Product"}
           </Dialog.Title>
           <Dialog.Content>
             <View style={{ marginBottom: 16 }}>
-              {/* Image Picker */}
               <View style={{ alignItems: "center", marginBottom: 12 }}>
                 {formData.image ? (
                   <View
@@ -379,10 +376,9 @@ export default function ProductsPage() {
                 </Button>
               </View>
 
-              {/* Form Inputs */}
               <TextInput
                 mode="outlined"
-                label="Nama Produk"
+                label="Product Name"
                 value={formData.name}
                 onChangeText={(text) => {
                   setFormData({ ...formData, name: text });
@@ -392,7 +388,7 @@ export default function ProductsPage() {
 
               <TextInput
                 mode="outlined"
-                label="Harga"
+                label="Price"
                 value={formData.price}
                 onChangeText={(text) => {
                   setFormData({ ...formData, price: text });
@@ -403,7 +399,7 @@ export default function ProductsPage() {
 
               <TextInput
                 mode="outlined"
-                label="Kategori"
+                label="Category"
                 value={formData.category}
                 onChangeText={(text) => {
                   setFormData({ ...formData, category: text });
@@ -413,7 +409,7 @@ export default function ProductsPage() {
 
               <TextInput
                 mode="outlined"
-                label="Stok Awal"
+                label="Firs Stock"
                 value={formData.stock}
                 onChangeText={(text) => {
                   setFormData({ ...formData, stock: text });
@@ -424,7 +420,7 @@ export default function ProductsPage() {
 
               <TextInput
                 mode="outlined"
-                label="Deskripsi"
+                label="Description"
                 value={formData.description}
                 onChangeText={(text) => {
                   setFormData({ ...formData, description: text });
@@ -444,7 +440,7 @@ export default function ProductsPage() {
                 resetForm();
               }}
             >
-              Batal
+              Cancel
             </Button>
             <Button
               onPress={() => {
@@ -455,7 +451,7 @@ export default function ProductsPage() {
                 }
               }}
             >
-              {editProductId ? "Update" : "Tambah"}
+              {editProductId ? "Update" : "Add"}
             </Button>
           </Dialog.Actions>
         </Dialog>

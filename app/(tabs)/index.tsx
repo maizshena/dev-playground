@@ -15,9 +15,8 @@ interface Todo {
   completed: boolean;
 }
 
-// Tambahkan type untuk props navigation
 type TodoListAppProps = {
-  navigation: any; // atau gunakan type yang lebih spesifik dari @react-navigation/native
+  navigation: any;
 };
 
 export default function TodoListApp({ navigation }: TodoListAppProps) {
@@ -117,7 +116,6 @@ export default function TodoListApp({ navigation }: TodoListAppProps) {
           {todos.filter((t) => !t.completed).length} tugas belum selesai
         </Text>
 
-        {/* Button untuk pindah ke book.tsx */}
         <TouchableOpacity
           onPress={() => navigation.navigate("books")}
           style={{

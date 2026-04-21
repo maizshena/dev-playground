@@ -7,25 +7,25 @@ import {
   Card,
   Dialog,
   Divider,
-  IconButton,
   List,
   Portal,
   SegmentedButtons,
   Text,
   TextInput,
 } from "react-native-paper";
-import { Item } from "react-native-paper/lib/typescript/components/Drawer/Drawer";
+
 
 export default function Budget() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [formType, setFormType] = useState("out");
-  const [formAmount, setFormAmount] = useState("0");
-  const [formDescription, setFormDescription] = useState("");
+  const [formAttendance, setFormAttendance] = useState("0");
+  const [formName, setFormName] = useState("");
+  const [formClass, setFormClass] = useState("");
   const [transactions, setTransactions] = useState<any[]>([]);
 
   async function fetchTransactions() {
     const { data, error } = await supabase
-      .from("transaction")
+      .from("Transaction")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -40,29 +40,36 @@ export default function Budget() {
     fetchTransactions();
   }, []);
 
-  async function handleAdd() {
-    if (!formAmount || formAmount <= "0") {
-      return Alert.alert("Jumlah harus lebih besar dari 0");
-    }
+  const totalIn = transactions
+    .filter((t) => t.type === "in")
+    .reduce((sum, t) => sum + t.amount, 0);
 
-    if (!formDescription) {
-      return Alert.alert("Deskripsi Tidak boleh kosong");
-    }
+  const totalOut = transactions
+    .filter((t) => t.type === "out")
+    .reduce((sum, t) => sum + t.amount, 0); // map dan looping tapi untuk mengambil amount nya aja
 
-    const { error } = await supabase.from("transaction").insert({
-      type: formType,
-      amount: parseInt(formAmount),
-      description: formDescription,
+  const saldo = totalIn - totalOut;
+
+  function formatCurrency(amount: number) {
+    return amount.toLocaleString("id-ID", {
+      style: "currency",
+      currency: "IDR",
     });
+  }
 
-    if (error) {
-      Alert.alert("Gagal menambahkan transaksi", error.message);
+  async function handleAdd() {
+    const attendance = parseInt(formAttendance, 10);
+
+    if (isNaN(attendance) || attendance <= 0) {
+      Alert.alert(
+        "Kehadiran tidak valid",
+        "Masukkan jumlah kehadiran yang benar.",
+      );
+      return;
+    } else if (formName.trim() === "") {
+      Alert.alert("Nama kosong", "Masukkan nama siswa.");
+      return;
     }
-
-    setFormAmount("0");
-    setFormDescription("");
-    setFormType("out");
-    setDialogVisible(false);
   }
 
   return (
@@ -79,50 +86,52 @@ export default function Budget() {
 
       <Card style={{ margin: 16 }}>
         <Card.Content>
-          <Card.Content>
-            <Text variant="labelSmall">Sisa Saldo</Text>
-            <Text variant="displaySmall" style={{ color: "green" }}>
-              Rp 1.000.000
-            </Text>
-            <Divider style={{ marginVertical: 12 }} />
-            <View
-              style={{ flexDirection: "row", justifyContent: "space-around" }}
-            >
+          <Text variant="labelSmall">Sisa Saldo</Text>
+          <Text variant="displaySmall" style={{ color: "green" }}>
+            {formatCurrency(saldo)}
+          </Text>
+          <Divider style={{ marginVertical: 12 }} />
+          <View
+            style={{ flexDirection: "row", justifyContent: "space-around" }}
+          >
+            <View style={{ alignItems: "center" }}>
               <Text variant="labelSmall">Pemasukan</Text>
               <Text variant="titleSmall" style={{ color: "green" }}>
-                + Rp 2.000.000
+                + Rp {formatCurrency(totalIn)}
               </Text>
             </View>
-            <View>
+            <View style={{ alignItems: "center" }}>
               <Text variant="labelSmall">Pengeluaran</Text>
               <Text variant="titleSmall" style={{ color: "red" }}>
-                - Rp 2.000.000
+                - Rp {formatCurrency(totalOut)}
               </Text>
             </View>
-          </Card.Content>
+          </View>
         </Card.Content>
       </Card>
 
       <View style={{ marginHorizontal: 16 }}>
         <FlatList
           data={transactions}
-          keyExtractor={(Item) => Item.id.toString()}
+          keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <List.Item
-              title="makan"
-                  left={() => <List.Icon icon={item.type === "in" ? "arrow-up-circle" : "arrow-down-circle"
-                  
-              } color={item.type === "in" ? "green" : "red"} />}
+              title={item.description}
+              description={new Date(item.created_at).toLocaleString()}
+              left={() => (
+                <List.Icon
+                  icon={
+                    item.type === "in" ? "arrow-up-circle" : "arrow-down-circle"
+                  }
+                  color={item.type === "in" ? "green" : "red"}
+                />
+              )}
               right={() => (
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                   <Text variant="labelLarge" style={{ color: "red" }}>
-                    - Rp 1.000.000
+                    Rp{item.amount.toLocaleString("id-ID")}
+                    {".00"},-
                   </Text>
-                  <IconButton
-                    icon="delete-outline"
-                    size={18}
-                    onPress={() => {}}
-                  />
                 </View>
               )}
             />
@@ -145,37 +154,34 @@ export default function Budget() {
               }}
               buttons={[
                 {
-                  value: "in",
-                  label: "Pemasukan",
-                  icon: "arrow-up-circle",
+                  value: "present",
+                  label: "Present",
+                  icon: "backpack",
                 },
 
                 {
-                  value: "in",
-                  label: "Pengeluaran",
+                  value: "absent",
+                  label: "Absent",
                   icon: "arrow-down-circle",
+                },
+
+                {
+                  value: "sick",
+                  label: "Sick",
+                  icon: "emotion-sad",
                 },
               ]}
               style={{ marginBottom: 16 }}
             />
             <TextInput
-              label={"Jumlah (Rp)"}
-              keyboardType="numeric"
-              value={formAmount}
+              label={"Student Name"}
+              keyboardType="default"
+              value={formName}
               onChangeText={(v) => {
-                setFormAmount(v);
+                setFormName(v);
               }}
               mode="outlined"
               style={{ marginBottom: 12 }}
-            />
-
-            <TextInput
-              label={"Deskripsi"}
-              value={formDescription}
-              onChangeText={(v) => {
-                setFormDescription(v);
-              }}
-              mode="outlined"
             />
           </Dialog.Content>
           <Dialog.Actions>
